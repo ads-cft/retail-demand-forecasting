@@ -1,0 +1,62 @@
+raw_data_dir: datasets/m5-forecasting-accuracy
+processed_data_dir: data/processed
+subset:
+  selected_states:
+    - CA
+  selected_stores: null
+  selected_departments: null
+  top_n_series_by_total_demand: 100
+output_panel_path: data/processed/panel_stage1.parquet
+modeling:
+  date_column_name: date
+  target_column_name: y
+  series_id_column_name: series_id
+  forecast_horizon: 28
+  lag_list:
+    - 1
+    - 7
+    - 14
+    - 28
+  rolling_window_list:
+    - 7
+    - 28
+  minimum_history_required: 56
+  number_of_backtest_folds: 3
+  step_size_between_folds: 28
+  feature_dataset_output_path: data/processed/modeling_dataset_stage2.parquet
+  split_metadata_output_path: data/processed/backtest_windows_stage2.csv
+  baseline_metrics_output_path: data/processed/baseline_metrics_stage2.csv
+training:
+  model_type: xgboost
+  target_column_name: y
+  date_column_name: date
+  series_id_column_name: series_id
+  modeling_dataset_path: data/processed/modeling_dataset_stage2.parquet
+  split_metadata_path: data/processed/backtest_windows_stage2.csv
+  feature_exclusion_list:
+    - id
+    - d
+    - wm_yr_wk
+  categorical_column_list:
+    - item_id
+    - dept_id
+    - cat_id
+    - store_id
+    - state_id
+    - weekday
+    - event_name_1
+    - event_type_1
+    - event_name_2
+    - event_type_2
+  fold_predictions_output_path: data/processed/xgboost_fold_predictions_stage3.csv
+  fold_metrics_output_path: data/processed/xgboost_fold_metrics_stage3.csv
+  aggregate_metrics_output_path: data/processed/xgboost_aggregate_metrics_stage3.csv
+  feature_importance_output_path: data/processed/xgboost_feature_importance_stage3.csv
+  hyperparameters:
+    learning_rate: 0.05
+    n_estimators: 300
+    max_depth: 8
+    min_child_weight: 1.0
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
